@@ -9,6 +9,8 @@
 
 **Safety rule:** Use disconnected or approved dummy/current-limited loads. This checklist does not authorize eggs, live heater operation, flashing, production access, or database changes. Stop immediately on smoke, odor, discoloration, abnormal heat, relay chatter, unexpected actuator movement, reset/brownout, exposed conductor, or water leak.
 
+**Owner-reported context (2026-12-29):** Master Jeff reports that the brooder chamber, dedicated brooder fan, and all listed hardware exist. This is owner-reported context only; it does not replace physical inspection or measurement. Confirm identity, mapping, ratings, polarity, wiring, and behavior directly in the checklist.
+
 ## Part A - Physical Checks
 
 **Scope:** Physical verification of SmartHatch incubator and brooder electronics using disconnected or approved dummy/current-limited loads.
@@ -246,10 +248,10 @@
 
 ### 8. Brooder physical hardware
 
-- ☐ Confirm whether a brooder physically exists (chamber, heater/bulb, humidifier, any fan, sensor, buzzer, relays, wiring). Record status as `confirmed_present`, `confirmed_absent`, or `unknown` with evidence; do not assume absence without physical inspection. Record full inventory and photos when present. Actual value / evidence (confirm physically / record actual value): ____.
+- ☐ Confirm whether a brooder physically exists (chamber, heater/bulb, humidifier, any fan, sensor, buzzer, relays, wiring). Record status as `confirmed_present`, `confirmed_absent`, or `unknown` with evidence; do not assume absence without physical inspection. Record full inventory and photos when present. Owner reports it exists; confirm physically. Actual value / evidence (confirm physically / record actual value): ____.
 - ☐ Verify explicit operator activation requirement: the brooder must require an explicit operator action and must not start automatically from incubation day, hatch date, batch completion, reset, or boot. Record the physical activation control and the required operator confirmation. Actual value / evidence (confirm physically / record actual value): ____.
 - ☐ If present, verify legacy mapping only: D4 DHT11, D5 humidifier relay, D8 buzzer, D9 exhaust/intake, D11 bulb. Compare with installed v20/advanced firmware, where D5 role conflicts and D8/D9/D11 are unused. Actual value / evidence (confirm physically / record actual value): ____.
-- ☐ Record brooder sensor placement/calibration, load ratings, relay contacts, fusing, separation from incubator, and ventilation. No brooder fan is assigned in candidate firmware; record brooder-fan status as `confirmed_present`, `confirmed_absent`, or `unknown`. If physically installed, record its model, electrical mapping/driver, airflow, and control, and confirm it against firmware. If confirmed absent, mark `confirmed_absent` (NOT INSTALLED) - do not create a fan control without evidence. Actual value / evidence (confirm physically / record actual value): ____.
+- ☐ Record brooder sensor placement/calibration, load ratings, relay contacts, fusing, separation from incubator, and ventilation. No brooder fan is assigned in candidate firmware; record brooder-fan status as `confirmed_present`, `confirmed_absent`, or `unknown`. Owner reports a dedicated brooder fan exists; confirm identity and mapping physically. If physically installed, record its model, electrical mapping/driver, airflow, and control, and confirm it against firmware. If confirmed absent, mark `confirmed_absent` (NOT INSTALLED) - do not create a fan control without evidence. Actual value / evidence (confirm physically / record actual value): ____.
 - ☐ Confirm brooder physical status and whether it is included in Phase 2/3 acceptance per the standardization brief; record unpowered/disconnected state and labeling until approved. Actual value / evidence (confirm physically / record actual value): ____.
 
 ### 9. Spares, consumables, and missing documentation

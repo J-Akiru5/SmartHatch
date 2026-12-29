@@ -15,7 +15,7 @@
 
 **Check order:** Execute sections 1 to 9 in order. Do not skip ahead or connect a load because an earlier check passed; unresolved stop conditions block all downstream powered tests.
 
-**Result values:** PASS = expected result directly observed and recorded. FAIL = unsafe or incorrect behavior. NOT VERIFIED = untested or insufficient evidence. N/A = hardware/function absent and approved.
+**Result values:** PASS = expected result directly observed and recorded. FAIL = unsafe or incorrect behavior. NOT VERIFIED = untested or insufficient evidence. NOT INSTALLED = hardware/function confirmed physically absent. N/A = not applicable only when hardware/function is confirmed absent/not in scope and approved. Never treat "not installed" as "not verified" or vice versa.
 
 ### 1. Pre-Work Safety Gate and Stop Conditions (A1-A9)
 
@@ -131,7 +131,7 @@
 | ESP32 v2 source-only/not flashed conflict; UART lines=0; bench bridge fallback | | |
 | No watchdog; no independent over-temperature cutoff | | |
 
-- ☐ **I1 Complete evidence.** Every check A1-H9 has PASS, FAIL, NOT VERIFIED, or N/A, with instrument, actual value, and notes; blank or assumed results are incomplete. **Pass:** log complete, photos/captures labelled, secrets redacted.
+- ☐ **I1 Complete evidence.** Every check A1-H9 has PASS, FAIL, NOT VERIFIED, NOT INSTALLED, or N/A, with instrument, actual value, and notes; blank or assumed results are incomplete. **Pass:** log complete, photos/captures labelled, secrets redacted.
 - ☐ **I2 Close or carry forward every conflict.** Every row above is Closed with evidence or Open/Blocked with owner and next action. **Pass:** no critical hazard remains open for a PASS disposition; unresolved items are explicitly listed.
 - ☐ **I3 Sign-off by tester.** Tester confirms all observations were direct, no results were fabricated, and no eggs or real heater were used. **Pass:** name, signature, and date recorded.
 - ☐ **I4 Independent approvals.** Qualified electrical/safety person signs power/mains/cutoff/load-switching safety; engineering owner signs power budget, thresholds, firmware acceptance, and any unknown limit. **Pass:** both signatures recorded, or overall disposition is FAIL/NOT VERIFIED.
@@ -246,10 +246,10 @@
 
 ### 8. Brooder physical hardware
 
-- ☐ Confirm whether a brooder physically exists (chamber, heater/bulb, humidifier, any fan, sensor, buzzer, relays, wiring). Mark NOT PRESENT/N/A or record full inventory and photos. Actual value / evidence (confirm physically / record actual value): ____.
+- ☐ Confirm whether a brooder physically exists (chamber, heater/bulb, humidifier, any fan, sensor, buzzer, relays, wiring). Record status as `confirmed_present`, `confirmed_absent`, or `unknown` with evidence; do not assume absence without physical inspection. Record full inventory and photos when present. Actual value / evidence (confirm physically / record actual value): ____.
 - ☐ Verify explicit operator activation requirement: the brooder must require an explicit operator action and must not start automatically from incubation day, hatch date, batch completion, reset, or boot. Record the physical activation control and the required operator confirmation. Actual value / evidence (confirm physically / record actual value): ____.
 - ☐ If present, verify legacy mapping only: D4 DHT11, D5 humidifier relay, D8 buzzer, D9 exhaust/intake, D11 bulb. Compare with installed v20/advanced firmware, where D5 role conflicts and D8/D9/D11 are unused. Actual value / evidence (confirm physically / record actual value): ____.
-- ☐ Record brooder sensor placement/calibration, load ratings, relay contacts, fusing, separation from incubator, and ventilation. No brooder fan is assigned in candidate firmware; if a brooder fan is physically installed, record its model, electrical mapping/driver, airflow, and control, and confirm it against firmware. If absent, mark N/A. Do not assume a fan exists from UI or model names. Actual value / evidence (confirm physically / record actual value): ____.
+- ☐ Record brooder sensor placement/calibration, load ratings, relay contacts, fusing, separation from incubator, and ventilation. No brooder fan is assigned in candidate firmware; record brooder-fan status as `confirmed_present`, `confirmed_absent`, or `unknown`. If physically installed, record its model, electrical mapping/driver, airflow, and control, and confirm it against firmware. If confirmed absent, mark `confirmed_absent` (NOT INSTALLED) - do not create a fan control without evidence. Actual value / evidence (confirm physically / record actual value): ____.
 - ☐ Confirm brooder physical status and whether it is included in Phase 2/3 acceptance per the standardization brief; record unpowered/disconnected state and labeling until approved. Actual value / evidence (confirm physically / record actual value): ____.
 
 ### 9. Spares, consumables, and missing documentation

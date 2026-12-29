@@ -7,7 +7,7 @@
 - **Google Docs use:** Standard Markdown with headings, bullets, simple tables, and Unicode checkboxes. Import into Google Docs via File > Open > Upload (or paste as Markdown); checkboxes can be converted to Google Docs checklist items if desired.
 - **Evidence rule:** A check is PASS only when the expected result is directly observed and recorded with instrument, actual value, and notes. Source review, assumptions, or relay logic alone are not physical evidence. Never fabricate a result. Never print or capture secrets (WiFi passwords, device keys, anon/service keys, `.env` contents).
 
-**Safety rule:** Use disconnected or approved dummy/current-limited loads. This checklist does not authorize eggs, live heater operation, flashing, production access, or database changes. Stop immediately on smoke, odor, discoloration, abnormal heat, relay chatter, unexpected actuator movement, reset/brownout, exposed conductor, or water leak.
+- **Safety rule:** The physical safety approval authority is Mary Charlyn Aguirre (owner-designated); her sign-off is pending and is required before heater-connected physical operation. Use disconnected or approved dummy/current-limited loads. This checklist does not authorize eggs, live heater operation, flashing, production access, or database changes. Stop immediately on smoke, odor, discoloration, abnormal heat, relay chatter, unexpected actuator movement, reset/brownout, exposed conductor, or water leak.
 
 **Owner-reported context (2026-12-29):** Master Jeff reports that the brooder chamber, dedicated brooder fan, and all listed hardware exist. This is owner-reported context only; it does not replace physical inspection or measurement. Confirm identity, mapping, ratings, polarity, wiring, and behavior directly in the checklist.
 
@@ -110,6 +110,8 @@
 | Instruments (ID, calibration/check date) | |
 | Supply/load IDs and ratings | |
 | Qualified electrical/safety person | |
+| Physical safety approval authority | Mary Charlyn Aguirre (owner-designated) |
+| Safety approval date / evidence reference / approval status | Pending / not signed |
 
 **Result log:** add one row per check ID.
 
@@ -136,7 +138,7 @@
 - ☐ **I1 Complete evidence.** Every check A1-H9 has PASS, FAIL, NOT VERIFIED, NOT INSTALLED, or N/A, with instrument, actual value, and notes; blank or assumed results are incomplete. **Pass:** log complete, photos/captures labelled, secrets redacted.
 - ☐ **I2 Close or carry forward every conflict.** Every row above is Closed with evidence or Open/Blocked with owner and next action. **Pass:** no critical hazard remains open for a PASS disposition; unresolved items are explicitly listed.
 - ☐ **I3 Sign-off by tester.** Tester confirms all observations were direct, no results were fabricated, and no eggs or real heater were used. **Pass:** name, signature, and date recorded.
-- ☐ **I4 Independent approvals.** Qualified electrical/safety person signs power/mains/cutoff/load-switching safety; engineering owner signs power budget, thresholds, firmware acceptance, and any unknown limit. **Pass:** both signatures recorded, or overall disposition is FAIL/NOT VERIFIED.
+- ☐ **I4 Independent approvals.** Mary Charlyn Aguirre (owner-designated physical safety approval authority) signs off independent over-temperature protection and heater-connected physical test acceptance; record date, evidence reference, and approval status. A qualified electrical/safety person signs power/mains/cutoff/load-switching safety; the engineering owner signs power budget, thresholds, firmware acceptance, and any unknown limit. **Pass:** all required signatures plus Mary's recorded approval (date/evidence/status) present, or overall disposition is FAIL/NOT VERIFIED.
 - ☐ **I5 Final disposition.** Select one overall result: PASS only if all required checks pass and no critical hazard or blocking conflict remains; FAIL if any critical hazard or unsafe behavior was observed; NOT VERIFIED if any required check lacks safe access, instrument, approved firmware, or data. **Pass:** one disposition selected with evidence; Part A does not authorize egg incubation, real heater operation, production access, flashing, or fabricated readings.
 
 ## Part B - Hardware Checklist

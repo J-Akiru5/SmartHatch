@@ -21,8 +21,16 @@
 - **Safety authority:** Name Mary Charlyn Aguirre in the safety/acceptance gate and checklist sign-off fields; physical testing remains **NOT STARTED**.
 - **Authorization model:** Treat `farm owner only` as the product rule. Phase 2 backend/frontend contract must define how this maps to existing owner/operations-admin powers and whether D44 admin override functions need restriction or an explicit exception.
 
-## Decisions still open
+## Follow-up clarifications (answered 2026-12-29)
 
-- Exact first-increment scope for Kath's brooder UI (farmer-facing full interface vs one screen vs local hardware console first).
-- How "farm owner only" interacts with the existing `operations` admin scope in D44.
-- Any physical verification results from the checklist remain outstanding.
+| # | GPT follow-up question | Master Jeff's answer | Planning implication |
+| --- | --- | --- | --- |
+| 1 | Should Kath integrate brooder as a chamber section within Active Incubation or as a separate Brooder page? | "Let Kath handle the UI, she knows what to do." | UI layout, placement, and interaction design are delegated to Kath. Phase 2 should document contract, state, safety, and authorization constraints without prescribing layout. |
+| 2 | Does the existing owner role represent the farm owner, or the platform owner? | "It is the owner." Followed by Kath's RBAC summary. | The per-batch `owner` role is the farm owner and holds operational authority for their own batch. No global admin role exists; `incubator_admin_users` catalog/operations scopes are planned and not live; D44 operations-admin override conflicts with "farm owner only" and must be reconciled in Phase 2. See `RBAC_REFERENCE_2026-12-29.md`. |
+| 3 | Should Mary's sign-off be recorded directly in the physical checklist with date, evidence reference, and approval status? | "Yes" | Add named approval fields for Mary Charlyn Aguirre to the physical checklist sign-off section. This does not claim her sign-off has occurred. |
+
+## Remaining open items
+
+- Physical verification results from the checklist remain outstanding (checklist overall status: NOT STARTED).
+- Reconcile the planned D44 `operations` admin override with the owner-only operational policy in Phase 2 contracts/authorization design.
+- Confirm/test hosted TEST migration and deployment state when separately authorized; production MAIN remains untouched.

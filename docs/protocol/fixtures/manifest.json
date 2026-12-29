@@ -1,0 +1,183 @@
+{
+  "manifest_version": 1,
+  "protocol": "smarthatch",
+  "protocol_version": 1,
+  "fixture_set_revision": 1,
+  "spec_path": "docs/protocol/PROTOCOL_V1.md",
+  "readme_path": "docs/protocol/fixtures/README.md",
+  "encoding": "UTF-8 JSON Lines; one compact JSON object per LF-terminated line",
+  "limits": {
+    "application_max_message_bytes": 4096,
+    "uart_max_frame_bytes": 192,
+    "uart_max_payload_bytes": 128,
+    "uart_crc": "CRC-16/CCITT-FALSE over '@SH<ver><type>,<seq>,<len>,<payload>'"
+  },
+  "notes": [
+    "Valid files contain wire-ready protocol messages only; invalid_messages.ndjson contains wrapper case records whose input/raw_line/oversize metadata are fed to the parser under test.",
+    "Oversize inputs are represented by metadata and synthetic_rule rather than embedded multi-kilobyte lines; tests must synthesize the oversized bytes per synthetic_rule.",
+    "Fixture line order in valid_command_results.ndjson and valid_status.ndjson reflects one narrative scenario on boot-7f3a; device-originated sequences are unique and increasing across that scenario (status sequence 107 precedes its correlated command_result sequence 108).",
+    "Brooder-fan capability in valid_status.ndjson line 3 is a synthetic confirmed-mapping scenario used to exercise the capability gate; it is not a claim that the physical fan mapping is verified.",
+    "A cached terminal result for an identical duplicate retry (valid_commands.ndjson line 7 -> valid_command_results.ndjson line 14) is replayed with replayed:true even after expires_at; it is never a new execution or physical proof.",
+    "Fixtures prove software protocol behavior only; no fixture, ACK, or applied result is physical verification.",
+    "All fixtures are independent of deployment state and do not authorize hardware operation, DB access, or cloud command dispatch."
+  ],
+  "files": {
+    "valid_commands.ndjson": {
+      "default_expected_classification": "valid_protocol_message",
+      "line_count": 8,
+      "lines": [
+        {"line": 1, "case_id": "cmd-set-actuator-001", "command": "SET_ACTUATOR", "authority_context": "local_operator", "expected": {"schema": "valid", "scenario_outcome": "applied"}, "notes": "Manual incubator_fan on request."},
+        {"line": 2, "case_id": "cmd-start-brooder-001", "command": "START_BROODER", "authority_context": "farm_owner", "expected": {"schema": "valid", "scenario_outcome": "applied"}, "notes": "Explicit operator activation required true."},
+        {"line": 3, "case_id": "cmd-stop-brooder-001", "command": "STOP_BROODER", "authority_context": "farm_owner", "expected": {"schema": "valid", "scenario_outcome": "applied"}},
+        {"line": 4, "case_id": "cmd-set-incubator-config-001", "command": "SET_INCUBATOR_CONFIGURATION", "authority_context": "farm_owner", "expected": {"schema": "valid", "scenario_outcome": "applied"}, "notes": "Version 3 atomic configuration with readback expected."},
+        {"line": 5, "case_id": "cmd-set-brooder-config-001", "command": "SET_BROODER_CONFIGURATION", "authority_context": "farm_owner", "expected": {"schema": "valid", "scenario_outcome": "applied"}, "notes": "Version 2 brooder configuration; brooder_fan_enabled omitted because mapping is unconfirmed in the base scenario."},
+        {"line": 6, "case_id": "cmd-request-status-001", "command": "REQUEST_STATUS", "authority_context": "read_only", "expected": {"schema": "valid", "scenario_outcome": "applied"}, "notes": "Read-only correlation target for valid_status.ndjson line 1 and valid_command_results.ndjson line 7."},
+        {"line": 7, "case_id": "cmd-set-actuator-001-retry", "command": "SET_ACTUATOR", "authority_context": "local_operator", "expected": {"schema": "valid", "scenario_outcome": "applied_replayed"}, "duplicate_of": "valid_commands.ndjson#L1", "notes": "Idempotent retry: same command_id/idempotency_key/issued_at/expires_at/payload as line 1, new transport sequence 16; expected cached replayed result."},
+        {"line": 8, "case_id": "cmd-set-actuator-capability-001", "command": "SET_ACTUATOR", "authority_context": "local_operator", "expected": {"schema": "valid", "scenario_outcome": "rejected", "error_code": "capability_not_declared"}, "notes": "Schema-valid command targeting brooder_fan; expected runtime rejection on devices without declared capability and confirmed physical mapping."}
+      ]
+    },
+    "valid_command_results.ndjson": {
+      "default_expected_classification": "valid_protocol_message",
+      "line_count": 14,
+      "lines": [
+        {"line": 1, "case_id": "res-set-actuator-applied", "command_id": "cmd-set-actuator-001", "stage": "application", "outcome": "applied", "replayed": false, "expected": {"schema": "valid", "physical_verified": false}},
+        {"line": 2, "case_id": "res-start-brooder-receipt", "command_id": "cmd-start-brooder-001", "stage": "receipt", "outcome": null, "replayed": false, "expected": {"schema": "valid", "ack_meaning": "receipt_only_not_validated_or_applied"}, "notes": "Receipt ACK must not be rendered as applied or running."},
+        {"line": 3, "case_id": "res-start-brooder-applied", "command_id": "cmd-start-brooder-001", "stage": "application", "outcome": "applied", "replayed": false, "expected": {"schema": "valid", "brooder_state": "running"}},
+        {"line": 4, "case_id": "res-stop-brooder-applied", "command_id": "cmd-stop-brooder-001", "stage": "application", "outcome": "applied", "replayed": false, "expected": {"schema": "valid", "brooder_state": "stopped"}},
+        {"line": 5, "case_id": "res-incubator-config-applied", "command_id": "cmd-set-incubator-config-001", "stage": "application", "outcome": "applied", "replayed": false, "expected": {"schema": "valid", "active_version": 3}, "notes": "Atomic readback of requested/active version and normalized settings."},
+        {"line": 6, "case_id": "res-brooder-config-applied", "command_id": "cmd-set-brooder-config-001", "stage": "application", "outcome": "applied", "replayed": false, "expected": {"schema": "valid", "active_version": 2}},
+        {"line": 7, "case_id": "res-request-status-applied", "command_id": "cmd-request-status-001", "stage": "application", "outcome": "applied", "replayed": false, "expected": {"schema": "valid", "status_sequence": 107}, "notes": "Correlates to valid_status.ndjson line 1 (sequence 107, request_command_id cmd-request-status-001)."},
+        {"line": 8, "case_id": "res-set-actuator-rejected-capability", "command_id": "cmd-set-actuator-capability-001", "stage": "application", "outcome": "rejected", "error_code": "capability_not_declared", "replayed": false, "expected": {"schema": "valid"}},
+        {"line": 9, "case_id": "res-start-brooder-rejected-authorization", "command_id": "cmd-start-brooder-denied-001", "stage": "application", "outcome": "rejected", "error_code": "authorization_denied", "replayed": false, "expected": {"schema": "valid"}, "notes": "Scenario command is deliberately unauthorized and is not listed as a valid request in valid_commands.ndjson."},
+        {"line": 10, "case_id": "res-set-actuator-invalid-conflict", "command_id": "cmd-set-actuator-001", "stage": "application", "outcome": "invalid", "error_code": "idempotency_conflict", "replayed": false, "expected": {"schema": "valid"}, "notes": "Reuse of the pair with different content must be rejected invalid and never re-applied."},
+        {"line": 11, "case_id": "res-start-brooder-expired", "command_id": "cmd-expired-001", "stage": "application", "outcome": "expired", "error_code": "command_expired", "replayed": false, "expected": {"schema": "valid"}},
+        {"line": 12, "case_id": "res-start-brooder-busy", "command_id": "cmd-busy-001", "stage": "application", "outcome": "busy", "error_code": "controller_busy", "replayed": false, "expected": {"schema": "valid"}},
+        {"line": 13, "case_id": "res-stop-brooder-outcome-unknown", "command_id": "cmd-unknown-001", "stage": "application", "outcome": "outcome_unknown", "error_code": "reset_during_processing", "replayed": false, "expected": {"schema": "valid", "client_rule": "timeout_is_outcome_unknown_not_failed"}},
+        {"line": 14, "case_id": "res-set-actuator-replayed", "command_id": "cmd-set-actuator-001", "stage": "application", "outcome": "applied", "replayed": true, "expected": {"schema": "valid"}, "notes": "Cached replay for the line-7 retry; new controller sequence 115, does not re-apply."}
+      ]
+    },
+    "valid_telemetry.ndjson": {
+      "default_expected_classification": "valid_protocol_message",
+      "line_count": 2,
+      "lines": [
+        {"line": 1, "case_id": "tel-unknown-states", "expected": {"schema": "valid", "overall_readiness": "not_ready"}, "notes": "Covers sensors valid/invalid/stale/missing, actuator commanded/reported unknown, turning unknown, brooder unknown, brooder config missing."},
+        {"line": 2, "case_id": "tel-cold-boot-unknown-clock", "expected": {"schema": "valid", "overall_readiness": "not_ready", "timestamp": null, "clock_status": "unknown"}, "notes": "Complete snapshot with explicit missing/unknown values after boot; never ready."}
+      ]
+    },
+    "valid_status.ndjson": {
+      "default_expected_classification": "valid_protocol_message",
+      "line_count": 3,
+      "lines": [
+        {"line": 1, "case_id": "status-ready-correlated", "expected": {"schema": "valid", "overall_readiness": "ready", "request_command_id": "cmd-request-status-001"}, "notes": "Both chambers ready; brooder running with operator activation source; correlated to valid_command_results.ndjson line 7."},
+        {"line": 2, "case_id": "status-fault-incubator-sensor", "expected": {"schema": "valid", "overall_readiness": "fault", "incubator": "fault", "brooder": "ready"}, "notes": "Latched blocking sensor_invalid fault forces incubator fault and overall fault."},
+        {"line": 3, "case_id": "status-degraded-brooder-fan-confirmed", "expected": {"schema": "valid", "overall_readiness": "degraded", "brooder_fan_capability_declared": true}, "notes": "Synthetic confirmed brooder_fan mapping scenario; warning actuator_fault yields degraded brooder while incubator remains ready."}
+      ]
+    },
+    "valid_protocol_errors.ndjson": {
+      "default_expected_classification": "valid_protocol_message",
+      "line_count": 2,
+      "lines": [
+        {"line": 1, "case_id": "perr-unsupported-version", "expected": {"schema": "valid", "error_code": "unsupported_protocol_version"}, "notes": "Reply to inv-unsupported-protocol-version; responder still uses protocol_version 1."},
+        {"line": 2, "case_id": "perr-legacy-rejected", "expected": {"schema": "valid", "error_code": "legacy_dialect_rejected"}}
+      ]
+    },
+    "invalid_messages.ndjson": {
+      "default_expected_classification": "invalid",
+      "line_count": 23,
+      "record_schema": "Wrapper with case_id, requirements, classification, transport, input_kind, input (object for wire_message, string for raw_line, null for oversize_metadata), optional oversize metadata, and expected {accepted:false, error_code, reply_message_type}.",
+      "lines": [
+        {"line": 1, "case_id": "inv-unsupported-protocol-version", "error_code": "unsupported_protocol_version"},
+        {"line": 2, "case_id": "inv-protocol-version-string", "error_code": "invalid_field_type"},
+        {"line": 3, "case_id": "inv-protocol-version-missing", "error_code": "missing_field"},
+        {"line": 4, "case_id": "inv-legacy-flutter-command", "error_code": "legacy_dialect_rejected"},
+        {"line": 5, "case_id": "inv-legacy-flutter-telemetry", "error_code": "legacy_dialect_rejected"},
+        {"line": 6, "case_id": "inv-legacy-esp32-uart-reading", "error_code": "legacy_dialect_rejected"},
+        {"line": 7, "case_id": "inv-legacy-combined-command", "error_code": "legacy_dialect_rejected"},
+        {"line": 8, "case_id": "inv-legacy-uart-frame", "error_code": "legacy_frame_rejected"},
+        {"line": 9, "case_id": "inv-malformed-json", "error_code": "malformed_message"},
+        {"line": 10, "case_id": "inv-truncated-line", "error_code": "malformed_message"},
+        {"line": 11, "case_id": "inv-oversize-application-message", "error_code": "message_oversize", "input_kind": "oversize_metadata"},
+        {"line": 12, "case_id": "inv-oversize-uart-frame", "error_code": "frame_too_long", "input_kind": "oversize_metadata"},
+        {"line": 13, "case_id": "inv-uart-bad-crc", "error_code": "frame_crc_error"},
+        {"line": 14, "case_id": "inv-uart-unsupported-version", "error_code": "unsupported_uart_version"},
+        {"line": 15, "case_id": "inv-uart-bad-escape", "error_code": "frame_escape_invalid"},
+        {"line": 16, "case_id": "inv-empty-telemetry", "error_code": "missing_field"},
+        {"line": 17, "case_id": "inv-ready-with-missing-sensors", "error_code": "schema_invalid"},
+        {"line": 18, "case_id": "inv-brooder-fan-without-mapping", "error_code": "schema_invalid"},
+        {"line": 19, "case_id": "inv-unknown-command", "error_code": "unknown_command"},
+        {"line": 20, "case_id": "inv-set-actuator-force-on-field", "error_code": "unknown_field"},
+        {"line": 21, "case_id": "inv-set-actuator-state-unknown", "error_code": "invalid_payload"},
+        {"line": 22, "case_id": "inv-start-brooder-missing-explicit-activation", "error_code": "missing_field"},
+        {"line": 23, "case_id": "inv-command-result-outcome-failed", "error_code": "schema_invalid"}
+      ]
+    }
+  },
+  "coverage": {
+    "commands": {
+      "SET_ACTUATOR": ["valid_commands.ndjson#L1", "valid_commands.ndjson#L7", "valid_commands.ndjson#L8"],
+      "START_BROODER": ["valid_commands.ndjson#L2"],
+      "STOP_BROODER": ["valid_commands.ndjson#L3"],
+      "SET_INCUBATOR_CONFIGURATION": ["valid_commands.ndjson#L4"],
+      "SET_BROODER_CONFIGURATION": ["valid_commands.ndjson#L5"],
+      "REQUEST_STATUS": ["valid_commands.ndjson#L6"]
+    },
+    "outcomes": {
+      "applied": ["valid_command_results.ndjson#L1", "valid_command_results.ndjson#L3", "valid_command_results.ndjson#L4", "valid_command_results.ndjson#L5", "valid_command_results.ndjson#L6", "valid_command_results.ndjson#L7", "valid_command_results.ndjson#L14"],
+      "rejected": ["valid_command_results.ndjson#L8", "valid_command_results.ndjson#L9"],
+      "invalid": ["valid_command_results.ndjson#L10"],
+      "expired": ["valid_command_results.ndjson#L11"],
+      "busy": ["valid_command_results.ndjson#L12"],
+      "outcome_unknown": ["valid_command_results.ndjson#L13"]
+    },
+    "stages": {
+      "receipt": ["valid_command_results.ndjson#L2"],
+      "application": ["valid_command_results.ndjson#L1", "valid_command_results.ndjson#L3", "valid_command_results.ndjson#L4", "valid_command_results.ndjson#L5", "valid_command_results.ndjson#L6", "valid_command_results.ndjson#L7", "valid_command_results.ndjson#L8", "valid_command_results.ndjson#L9", "valid_command_results.ndjson#L10", "valid_command_results.ndjson#L11", "valid_command_results.ndjson#L12", "valid_command_results.ndjson#L13", "valid_command_results.ndjson#L14"]
+    },
+    "idempotent_retry_and_replay": ["valid_commands.ndjson#L1", "valid_commands.ndjson#L7", "valid_command_results.ndjson#L14", "valid_command_results.ndjson#L10"],
+    "unknown_state_telemetry": ["valid_telemetry.ndjson#L1", "valid_telemetry.ndjson#L2"],
+    "readiness_states": {
+      "ready": ["valid_status.ndjson#L1"],
+      "not_ready": ["valid_telemetry.ndjson#L1", "valid_telemetry.ndjson#L2"],
+      "degraded": ["valid_status.ndjson#L3"],
+      "fault": ["valid_status.ndjson#L2"]
+    },
+    "sensor_statuses": {
+      "valid": ["valid_telemetry.ndjson#L1", "valid_status.ndjson#L1"],
+      "invalid": ["valid_telemetry.ndjson#L1", "valid_status.ndjson#L2"],
+      "stale": ["valid_telemetry.ndjson#L1"],
+      "missing": ["valid_telemetry.ndjson#L1", "valid_telemetry.ndjson#L2"]
+    },
+    "capability_gating": {
+      "brooder_fan_unconfirmed_omitted": ["valid_commands.ndjson#L5", "valid_status.ndjson#L1", "valid_status.ndjson#L2"],
+      "brooder_fan_unconfirmed_command_rejected": ["valid_commands.ndjson#L8", "valid_command_results.ndjson#L8"],
+      "brooder_fan_confirmed_allowed": ["valid_status.ndjson#L3"],
+      "brooder_fan_without_mapping_invalid_snapshot": ["invalid_messages.ndjson#L18"]
+    },
+    "compatibility_rejections": {
+      "unsupported_protocol_version": ["invalid_messages.ndjson#L1", "valid_protocol_errors.ndjson#L1"],
+      "legacy_dialects": ["invalid_messages.ndjson#L4", "invalid_messages.ndjson#L5", "invalid_messages.ndjson#L6", "invalid_messages.ndjson#L7", "invalid_messages.ndjson#L8", "valid_protocol_errors.ndjson#L2"],
+      "malformed_truncated_oversize": ["invalid_messages.ndjson#L9", "invalid_messages.ndjson#L10", "invalid_messages.ndjson#L11", "invalid_messages.ndjson#L12"],
+      "uart_framing_errors": ["invalid_messages.ndjson#L12", "invalid_messages.ndjson#L13", "invalid_messages.ndjson#L14", "invalid_messages.ndjson#L15"]
+    }
+  },
+  "requirement_map": {
+    "R-01": ["valid_commands.ndjson#L1", "invalid_messages.ndjson#L1", "invalid_messages.ndjson#L2", "invalid_messages.ndjson#L3", "valid_protocol_errors.ndjson#L1"],
+    "R-02": ["invalid_messages.ndjson#L11", "invalid_messages.ndjson#L12", "invalid_messages.ndjson#L13", "invalid_messages.ndjson#L14", "invalid_messages.ndjson#L15"],
+    "R-03": ["invalid_messages.ndjson#L4", "invalid_messages.ndjson#L5", "invalid_messages.ndjson#L6", "invalid_messages.ndjson#L7", "invalid_messages.ndjson#L8", "valid_protocol_errors.ndjson#L2"],
+    "R-04": ["manifest.json#notes"],
+    "R-05": ["valid_commands.ndjson#L1", "valid_commands.ndjson#L2", "valid_commands.ndjson#L3", "valid_commands.ndjson#L4", "valid_commands.ndjson#L5", "valid_commands.ndjson#L6", "invalid_messages.ndjson#L19"],
+    "R-06": ["valid_commands.ndjson#L1", "valid_commands.ndjson#L2", "valid_commands.ndjson#L3", "valid_commands.ndjson#L4", "valid_commands.ndjson#L5", "valid_commands.ndjson#L6", "valid_command_results.ndjson#L9"],
+    "R-07": ["valid_commands.ndjson#L1", "valid_commands.ndjson#L8", "valid_command_results.ndjson#L8", "invalid_messages.ndjson#L20", "invalid_messages.ndjson#L21"],
+    "R-08": ["valid_commands.ndjson#L2", "valid_commands.ndjson#L3", "valid_command_results.ndjson#L3", "valid_command_results.ndjson#L4", "invalid_messages.ndjson#L22"],
+    "R-09": ["valid_commands.ndjson#L4", "valid_commands.ndjson#L5", "valid_command_results.ndjson#L5", "valid_command_results.ndjson#L6"],
+    "R-10": ["valid_commands.ndjson#L6", "valid_command_results.ndjson#L7", "valid_status.ndjson#L1"],
+    "R-11": ["valid_command_results.ndjson#L1", "valid_command_results.ndjson#L2", "valid_command_results.ndjson#L3", "valid_status.ndjson#L1"],
+    "R-12": ["valid_command_results.ndjson#L10", "valid_command_results.ndjson#L11", "valid_command_results.ndjson#L12", "valid_command_results.ndjson#L13", "invalid_messages.ndjson#L23"],
+    "R-13": ["valid_commands.ndjson#L7", "valid_command_results.ndjson#L10", "valid_command_results.ndjson#L14"],
+    "R-14": ["valid_telemetry.ndjson#L1", "valid_telemetry.ndjson#L2", "valid_status.ndjson#L1", "valid_status.ndjson#L2", "valid_status.ndjson#L3"],
+    "R-15": ["valid_telemetry.ndjson#L1", "valid_telemetry.ndjson#L2", "valid_status.ndjson#L2", "valid_status.ndjson#L3"],
+    "R-16": ["valid_telemetry.ndjson#L1", "valid_telemetry.ndjson#L2", "valid_status.ndjson#L1", "invalid_messages.ndjson#L16", "invalid_messages.ndjson#L17"],
+    "R-17": ["valid_status.ndjson#L1", "valid_status.ndjson#L3", "valid_command_results.ndjson#L8", "valid_commands.ndjson#L8", "invalid_messages.ndjson#L18"],
+    "R-18": ["invalid_messages.ndjson#L1", "invalid_messages.ndjson#L2", "invalid_messages.ndjson#L3", "invalid_messages.ndjson#L4", "invalid_messages.ndjson#L5", "invalid_messages.ndjson#L6", "invalid_messages.ndjson#L7", "invalid_messages.ndjson#L8", "invalid_messages.ndjson#L9", "invalid_messages.ndjson#L10", "invalid_messages.ndjson#L11", "invalid_messages.ndjson#L12", "invalid_messages.ndjson#L13", "invalid_messages.ndjson#L14", "invalid_messages.ndjson#L15", "invalid_messages.ndjson#L16", "invalid_messages.ndjson#L19", "invalid_messages.ndjson#L20", "invalid_messages.ndjson#L21", "invalid_messages.ndjson#L22"]
+  }
+}
